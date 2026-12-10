@@ -1,0 +1,30 @@
+Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
+| Date         : Wed Dec  9 18:25:47 2026
+| Host         : CR7 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/work/approx_mac_v2/results/K8_M2/util_hier.rpt
+| Design       : mac_top
+| Device       : 7a100tcsg324-1
+| Design State : Fully Placed
+----------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------+--------------+------------+------------+---------+------+-----+--------+--------+--------------+
+|   Instance  |    Module    | Total LUTs | Logic LUTs | LUTRAMs | SRLs | FFs | RAMB36 | RAMB18 | DSP48 Blocks |
++-------------+--------------+------------+------------+---------+------+-----+--------+--------+--------------+
+| mac_top     |        (top) |         61 |         61 |       0 |    0 |  45 |      0 |      0 |            0 |
+|   (mac_top) |        (top) |         22 |         22 |       0 |    0 |  45 |      0 |      0 |            0 |
+|   u_mult    | approx_mult8 |         39 |         39 |       0 |    0 |   0 |      0 |      0 |            0 |
++-------------+--------------+------------+------------+---------+------+-----+--------+--------+--------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
