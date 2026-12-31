@@ -9,7 +9,7 @@ the carry logic.
 
 | Compared with the exact MAC (K = 0) | K = 4 |
 |---|---:|
-| LUTs † | -15.4% (123 to 104) |
+| LUTs | -15.4% (123 to 104) |
 | Estimated energy per MAC | -7.3% random operands, -10.9% network operands |
 | Mean relative error | 0.103% |
 | Worst-case error | 34, on products up to 65,025 |
@@ -21,7 +21,7 @@ does not claim to beat truncation ([comparison](#comparison-with-truncation)).
 Every operand pair is checked against a Python golden model for each of the seven
 K values. The work was presented at ETECIS 2026 ([paper](#paper)).
 
-† From the paper; the matching Vivado reports are not in this repository
+Every number is traced to a file in this repository
 ([sources](#where-the-numbers-come-from)).
 
 ## Architecture
@@ -64,13 +64,13 @@ instead of 177417 (-0.020%), and `clear` starts the next one without a reset.
 
 ### Error and hardware cost against K
 
-| K | LUT † | Fmax (MHz) † | Energy, random operands (pJ) | Energy, network operands (pJ) | MED | MRED (%) | Worst-case error |
+| K | LUT | Fmax (MHz) | Energy, random operands (pJ) | Energy, network operands (pJ) | MED | MRED (%) | Worst-case error |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 0 (exact) | 123 | 191.9 | 21.33 | 25.56 | 0 | 0 | 0 |
-| 2 | 122 | 185.9 | 21.31 † | not run | 0.125 | 0.005 | 2 |
-| 3 | 112 | 186.9 | 20.37 † | not run | 0.813 | 0.030 | 10 |
+| 2 | 122 | 185.9 | 21.31 | not run | 0.125 | 0.005 | 2 |
+| 3 | 112 | 186.9 | 20.37 | not run | 0.813 | 0.030 | 10 |
 | **4** | **104** | **180.5** | **19.78** | **22.77** | **3.344** | **0.103** | **34** |
-| 5 | 100 | 182.5 | 19.12 † | not run | 11.14 | 0.285 | 98 |
+| 5 | 100 | 182.5 | 19.12 | not run | 11.14 | 0.285 | 98 |
 | 6 | 95 | 187.6 | 18.51 | 21.36 | 32.84 | 0.684 | 258 |
 | 8 | 86 | 224.2 | 16.56 | 19.90 | 230.2 | 2.949 | 1538 |
 
@@ -85,13 +85,13 @@ exact high columns.
 
 | K | Low columns | LUT | Fmax (MHz) | Energy, random operands (pJ) | MED | MRED (%) |
 |---:|---|---:|---:|---:|---:|---:|
-| 4 | OR (this design) | 104 † | 180.5 † | 19.78 | 3.34 | 0.103 |
+| 4 | OR (this design) | 104 | 180.5 | 19.78 | 3.34 | 0.103 |
 | 4 | Truncation | 98 | 186.6 | 17.87 | 12.25 | 0.564 |
 | 4 | Truncation + constant | 100 | 183.2 | 18.58 | 7.85 | 0.392 |
-| 6 | OR (this design) | 95 † | 187.6 † | 18.51 | 32.84 | 0.684 |
+| 6 | OR (this design) | 95 | 187.6 | 18.51 | 32.84 | 0.684 |
 | 6 | Truncation | 81 | 195.3 | 15.72 | 80.25 | 2.638 |
 | 6 | Truncation + constant | 85 | 188.7 | 15.77 | 41.77 | 2.737 |
-| 8 | OR (this design) | 86 † | 224.2 † | 16.56 | 230.2 | 2.949 |
+| 8 | OR (this design) | 86 | 224.2 | 16.56 | 230.2 | 2.949 |
 | 8 | Truncation | 62 | 232.0 | 11.78 | 448.3 | 9.780 |
 | 8 | Truncation + constant | 66 | 214.6 | 13.05 | 200.0 | 17.719 |
 
@@ -124,14 +124,17 @@ The small gains at K = 6 and 8 are within the spread between splits.
 | Numbers | Source |
 |---|---|
 | Error metrics | `model/error_metrics.csv`, `model/baseline_metrics.csv` |
-| LUT, Fmax and energy of the truncation baselines | `reports/baselines.csv`, reports in `reports/vivado/` |
-| Energy at K = 0, 4, 6, 8, for both operand types | `reports/saif_power.csv` |
+| LUT, Fmax and energy (random operands) of the OR design | `reports/summary.csv`, reports in `reports/vivado/K*_M0/` |
+| LUT, Fmax and energy (random operands) of the truncation baselines | `reports/baselines.csv`, reports in `reports/vivado/K*_M1/` and `K*_M2/` |
+| Energy with network operands | `reports/saif_power.csv` |
 | Network accuracy | `inference/accuracy.csv` |
-| **† LUT and Fmax for MODE 0, and energy at K = 2, 3, 5** | The paper. The Vivado reports for these runs are not in this repository; `scripts/run_all.tcl` regenerates them. |
 
-LUT counts are LUT primitives. `util.rpt` lists fewer "Slice LUTs" (85 against 98
-for truncation at K = 4) because Vivado packs some pairs of small LUTs into one
-physical LUT.
+The OR-design reports come from a rerun of `scripts/run_all.tcl` on 31 December 2026
+with the same Vivado version. It reproduced every LUT, Fmax and energy value in the paper.
+
+LUT counts are LUT primitives. `util.rpt` lists fewer "Slice LUTs" because Vivado
+packs some pairs of small LUTs into one physical LUT. Counted that way, the exact
+MAC uses 104 and K = 4 uses 90, a saving of 13.5% instead of 15.4%.
 
 ## Limitations
 
