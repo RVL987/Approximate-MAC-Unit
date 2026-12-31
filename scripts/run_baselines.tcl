@@ -1,5 +1,6 @@
 # run_baselines.tcl  -  same flow as run_all.tcl for the truncation baselines
-#   MODE 1 = truncation, MODE 2 = truncation + constant, K = 4, 6, 8
+#   MODE 1 = truncation, K = 2, 3, 4, 6, 8
+#   MODE 2 = truncation + constant, K = 4, 6, 8
 #   (MODE 0, the proposed design, is already in results/summary.csv)
 # Run from the Vivado Tcl console:
 #     cd <path>/approx_mac
@@ -11,7 +12,7 @@
 # Output: results/summary.csv and per-K reports in results/K<k>/
 
 set part       xc7a100tcsg324-1
-set cfgs       {{4 1} {6 1} {8 1} {4 2} {6 2} {8 2}}
+set cfgs       {{2 1} {3 1} {4 1} {6 1} {8 1} {4 2} {6 2} {8 2}}
 set t_try      4.0      ;# ns, aggressive first-pass period
 set t_power    10.0     ;# ns, common 100 MHz clock for power
 set root       [file normalize [file join [file dirname [info script]] ..]]

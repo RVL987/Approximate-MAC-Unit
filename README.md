@@ -57,7 +57,7 @@ instead of 177417 (-0.020%), and `clear` starts the next one without a reset.
 | Testbench | What it checks | Result |
 |---|---|---|
 | `tb_mult` | All 65,536 operand pairs for K = 0, 2, 3, 4, 5, 6, 8 against the golden model | 458,752 checks, 0 mismatches |
-| `tb_base` | All 65,536 operand pairs for both truncation baselines at K = 4, 6, 8 | 393,216 checks, 0 mismatches |
+| `tb_base` | All 65,536 operand pairs for truncation at K = 2, 3, 4, 6, 8 and truncation + constant at K = 4, 6, 8 | 524,288 checks, 0 mismatches |
 | `tb_mac` | Pipeline, `clear` and accumulation over 16, 64 and 256 terms | Pass |
 
 ## Results
@@ -85,6 +85,10 @@ exact high columns.
 
 | K | Low columns | LUT | Fmax (MHz) | Energy, random operands (pJ) | MED | MRED (%) |
 |---:|---|---:|---:|---:|---:|---:|
+| 2 | OR (this design) | 122 | 185.9 | 21.31 | 0.125 | 0.005 |
+| 2 | Truncation | 112 | 186.9 | 19.80 | 1.25 | 0.077 |
+| 3 | OR (this design) | 112 | 186.9 | 20.37 | 0.813 | 0.030 |
+| 3 | Truncation | 107 | 195.7 | 19.53 | 4.25 | 0.228 |
 | 4 | OR (this design) | 104 | 180.5 | 19.78 | 3.34 | 0.103 |
 | 4 | Truncation | 98 | 186.6 | 17.87 | 12.25 | 0.564 |
 | 4 | Truncation + constant | 100 | 183.2 | 18.58 | 7.85 | 0.392 |
@@ -95,11 +99,12 @@ exact high columns.
 | 8 | Truncation | 62 | 232.0 | 11.78 | 448.3 | 9.780 |
 | 8 | Truncation + constant | 66 | 214.6 | 13.05 | 200.0 | 17.719 |
 
-- At equal K, OR has 1.9 to 3.7 times lower MED than plain truncation, but
+- At equal K, OR has 1.9 to 10 times lower MED than plain truncation, but
   truncation needs fewer LUTs and less energy.
-- At K = 4, OR has the lowest error in this table. Truncation at K = 2 is more
-  accurate still (MED 1.25, MRED 0.077%, worst-case error 5, from `model/model.py`),
-  but its FPGA cost has not been measured, so the two still need to be compared.
+- For a tight error budget, neither method wins outright. Compared with truncation at
+  K = 2, OR at K = 4 uses 7% fewer LUTs (104 against 112) at the same estimated
+  energy, but has a higher MRED (0.103% against 0.077%) and worst-case error
+  (34 against 5). Each result is a single place-and-route run.
 - With a looser budget, truncating fewer columns is the better choice.
   Truncation at K = 6 has fewer LUTs, less energy and lower MED and MRED than OR
   at K = 8; OR at K = 8 keeps only a higher Fmax.
@@ -125,7 +130,7 @@ The small gains at K = 6 and 8 are within the spread between splits.
 |---|---|
 | Error metrics | `model/error_metrics.csv`, `model/baseline_metrics.csv` |
 | LUT, Fmax and energy (random operands) of the OR design | `reports/summary.csv`, reports in `reports/vivado/K*_M0/` |
-| LUT, Fmax and energy (random operands) of the truncation baselines | `reports/baselines.csv`, reports in `reports/vivado/K*_M1/` and `K*_M2/` |
+| LUT, Fmax and energy (random operands) of the truncation baselines | `reports/baselines.csv`, reports in `reports/vivado/K*_M1/` and `K*_M2/` (not yet included for truncation at K = 2 and 3) |
 | Energy with network operands | `reports/saif_power.csv` |
 | Network accuracy | `inference/accuracy.csv` |
 

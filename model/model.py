@@ -81,13 +81,13 @@ if __name__ == "__main__":
         w.writeheader(); w.writerows(rows)
 
     # ---- baselines: truncation (MODE 1) and truncation + constant (MODE 2) ----
-    BASE = [(k, m) for m in (1, 2) for k in (4, 6, 8)]   # must match tb_base.sv
+    BASE = [(k, m) for m in (1, 2) for k in (4, 6, 8)] + [(2, 1), (3, 1)]   # must match tb_base.sv
     with open(os.path.join(ROOT, "mem", "exp_base.mem"), "w") as f:
         for k, m in BASE:
             for a in range(256):
                 for b in range(256):
                     f.write(f"{mult(a, b, k, m):04x}\n")
-    brows = [metrics(k, m) for k, m in [(k, m) for k in (4, 6, 8) for m in (0, 1, 2)]]
+    brows = [metrics(k, m) for k, m in [(2, 1), (3, 1)] + [(k, m) for k in (4, 6, 8) for m in (0, 1, 2)]]
     for m in brows:
         print(f"K={m['K']} MODE={m['MODE']}: MED={m['MED']:.3f} MRED={m['MRED_pct']:.3f}% "
               f"range [{m['min_err']}, {m['max_err']}]")

@@ -243,30 +243,30 @@ def waveform():
 def tradeoff():
     def table(*path):
         with open(os.path.join(ROOT, *path)) as f:
-            return {(int(r["K"]), int(r["MODE"])): r for r in csv.DictReader(f)}
+            return {(int(r["K"]), int(r.get("MODE", 0))): r for r in csv.DictReader(f)}
 
-    med = {c: float(r["MED"]) for c, r in table("model", "baseline_metrics.csv").items()}
-    power = {c: float(r["Pdyn_vectorless_mW"]) for c, r in table("reports", "saif_power.csv").items()}
-    power.update({c: float(r["Pdyn_100MHz_mW"]) for c, r in table("reports", "baselines.csv").items()})
-    energy = {c: 10 * p for c, p in power.items()}      # mW at 100 MHz -> pJ per MAC
+    med = {c: float(r["MED"]) for f in ("error_metrics.csv", "baseline_metrics.csv")
+           for c, r in table("model", f).items()}
+    energy = {c: float(r["E_per_MAC_pJ"]) for f in ("summary.csv", "baselines.csv")
+              for c, r in table("reports", f).items()}
 
     fig, ax = plt.subplots(figsize=(8.2, 4.8))
     ax.axhline(energy[0, 0], color=MUTED, lw=1.2, ls=(0, (5, 3)))
-    ax.text(2.1, energy[0, 0] + .15, f"exact MAC (K = 0), {energy[0, 0]:.2f} pJ", fontsize=9, color=MUTED)
-    series = [(0, "OR compression (this design)", BLUE, "o"), (1, "Truncation", ORANGE, "s"),
-              (2, "Truncation + constant", AQUA, "^")]
-    for mode, name, color, marker in series:
-        ks = (4, 6, 8)
+    ax.text(700, energy[0, 0] + .15, f"exact MAC (K = 0), {energy[0, 0]:.2f} pJ", ha="right", fontsize=9, color=MUTED)
+    series = [(0, "OR compression (this design)", BLUE, "o", (2, 3, 4, 5, 6, 8)),
+              (1, "Truncation", ORANGE, "s", (2, 3, 4, 6, 8)),
+              (2, "Truncation + constant", AQUA, "^", (4, 6, 8))]
+    for mode, name, color, marker, ks in series:
         ax.plot([med[k, mode] for k in ks], [energy[k, mode] for k in ks], color=color, lw=2,
                 marker=marker, ms=9, mec="white", mew=1.5, label=name)
         for k in ks:
-            below = mode == 2 or (mode == 1 and k == 4)
+            below = mode == 2 or (mode == 1 and k <= 4) or (mode == 0 and k == 2)
             ax.annotate(f"K={k}", (med[k, mode], energy[k, mode]), textcoords="offset points",
                         xytext=(-4, -17) if below else (0, 10), ha="center", fontsize=9)
     ax.set_xscale("log")
-    ax.set_xlim(2, 700)
+    ax.set_xlim(0.08, 800)
     ax.set_ylim(10, 22.6)
-    ax.set_xticks([3, 10, 30, 100, 300], ["3", "10", "30", "100", "300"])
+    ax.set_xticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
     ax.minorticks_off()
     ax.set_xlabel("Mean error distance (log scale)")
     ax.set_ylabel("Dynamic energy per MAC (pJ)")
