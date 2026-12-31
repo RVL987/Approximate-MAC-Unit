@@ -1,0 +1,26 @@
+name: Simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+      - name: Check that the golden model reproduces the committed files
+        run: |
+          python3 model/model.py
+          git diff --exit-code -- mem model
+      - name: Run the testbenches
+        run: scripts/run_sims_iverilog.sh

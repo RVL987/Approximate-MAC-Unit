@@ -1,11 +1,12 @@
 // tb_base.sv  -  exhaustive self-checking test of the truncation baselines
-// MODE 1 (truncation) and MODE 2 (truncation + constant) for K = 4, 6, 8,
+// MODE 1 (truncation) for K = 2, 3, 4, 6, 8 and
+// MODE 2 (truncation + constant) for K = 4, 6, 8,
 // against the Python golden model (exp_base.mem).
 `timescale 1ns / 1ps
 module tb_base;
-    localparam int NB = 6;
-    function automatic int kval(input int n); return (n % 3 == 0) ? 4 : (n % 3 == 1) ? 6 : 8; endfunction
-    function automatic int mval(input int n); return (n < 3) ? 1 : 2; endfunction
+    localparam int NB = 8;                 // (K, MODE) order as in BASE, model.py
+    function automatic int kval(input int n); return (n >= 6) ? n - 4 : (n % 3 == 0) ? 4 : (n % 3 == 1) ? 6 : 8; endfunction
+    function automatic int mval(input int n); return (n < 3 || n >= 6) ? 1 : 2; endfunction
 
     logic [7:0]  a, b;
     logic [15:0] p [NB];
@@ -17,6 +18,8 @@ module tb_base;
     approx_mult8 #(.K(4), .MODE(2)) d3 (.a(a), .b(b), .p(p[3]));
     approx_mult8 #(.K(6), .MODE(2)) d4 (.a(a), .b(b), .p(p[4]));
     approx_mult8 #(.K(8), .MODE(2)) d5 (.a(a), .b(b), .p(p[5]));
+    approx_mult8 #(.K(2), .MODE(1)) d6 (.a(a), .b(b), .p(p[6]));
+    approx_mult8 #(.K(3), .MODE(1)) d7 (.a(a), .b(b), .p(p[7]));
 
     int mism [NB];
     int total;
